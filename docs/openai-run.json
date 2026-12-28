@@ -1,0 +1,149 @@
+{
+  "description": "Selected fields from one manual n8n run. Synthetic incident, live inference, simulated delivery. Token counts are reported by n8n.",
+  "n8n": "2.50.20",
+  "model": "gpt-5.4-mini",
+  "api": "Responses",
+  "calls": [
+    {
+      "promptTokens": 846,
+      "completionTokens": 107,
+      "totalTokens": 953
+    },
+    {
+      "promptTokens": 918,
+      "completionTokens": 23,
+      "totalTokens": 941
+    },
+    {
+      "promptTokens": 994,
+      "completionTokens": 125,
+      "totalTokens": 1119
+    }
+  ],
+  "tokenTotal": 3013,
+  "ledger": {
+    "checks": "PASS",
+    "events": 7,
+    "incidents": 1,
+    "registered": 5,
+    "confirmedOperations": 4,
+    "retries": 1,
+    "recovered": 1,
+    "needsReview": 1,
+    "suppressed": 1,
+    "quarantined": 1
+  },
+  "timeline": [
+    {
+      "seq": 1,
+      "at": "09:41:02",
+      "id": "AL-101",
+      "title": "Checkout errors exceed 10%",
+      "incident": "INC-001",
+      "action": "confirmed",
+      "operationKey": "room:INC-001",
+      "historyKey": null,
+      "receipt": "ROOM-17"
+    },
+    {
+      "seq": 2,
+      "at": "09:41:05",
+      "id": "AL-101",
+      "title": "Checkout errors exceed 10%",
+      "incident": "INC-001",
+      "action": "suppressed",
+      "operationKey": null,
+      "historyKey": null,
+      "receipt": null
+    },
+    {
+      "seq": 3,
+      "at": "09:41:11",
+      "id": "AL-102",
+      "title": "Payment latency exceeds 4 s",
+      "incident": "INC-001",
+      "action": "confirmed",
+      "operationKey": "post:INC-001:AL-102",
+      "historyKey": null,
+      "receipt": "MSG-18"
+    },
+    {
+      "seq": 4,
+      "at": "09:41:23",
+      "id": "AL-103",
+      "title": "Connection pool exhausted",
+      "incident": "INC-001",
+      "action": "retried",
+      "operationKey": "post:INC-001:AL-103",
+      "historyKey": null,
+      "receipt": "MSG-19"
+    },
+    {
+      "seq": 5,
+      "at": "09:41:40",
+      "id": "AL-104",
+      "title": "Orders stuck in processing",
+      "incident": "INC-001",
+      "action": "recovered",
+      "operationKey": "post:INC-001:AL-104",
+      "historyKey": "post:INC-001:AL-104",
+      "receipt": "MSG-20"
+    },
+    {
+      "seq": 6,
+      "at": "09:42:04",
+      "id": "AL-105",
+      "title": "Retry queue exceeds 500 jobs",
+      "incident": "INC-001",
+      "action": "review",
+      "operationKey": "post:INC-001:AL-105",
+      "historyKey": "post:INC-001:AL-104",
+      "receipt": null
+    },
+    {
+      "seq": 7,
+      "at": "09:42:09",
+      "id": null,
+      "title": "Downstream health check failed",
+      "incident": null,
+      "action": "quarantined",
+      "operationKey": null,
+      "historyKey": null,
+      "receipt": null
+    }
+  ],
+  "sources": {
+    "lookup_runbook": {
+      "id": "RB-17",
+      "service": "checkout-api",
+      "check": "Compare connection pool utilization, wait time and database latency in the incident window. Verify deploy timing."
+    },
+    "find_precedent": {
+      "id": "INC-042",
+      "service": "checkout-api",
+      "symptom": "connection pool exhausted",
+      "finding": "Slow database queries occupied connections. Confirm with wait-time metrics."
+    }
+  },
+  "review": {
+    "evidence": "matched",
+    "issues": [],
+    "proposal": {
+      "hypothesis": "Likely connection pool pressure is driving checkout failures and downstream payment/order delays; database wait time may be the shared bottleneck.",
+      "confidence": "medium",
+      "signal": "AL-103",
+      "runbook": "RB-17",
+      "precedent": "INC-042",
+      "check": "Compare pool utilization, wait time, and database latency in the incident window; verify whether a deploy coincided with the first spike.",
+      "draft": "We’re investigating elevated checkout errors and slower order handling. Customers may see delays while we review the issue and its impact."
+    }
+  },
+  "result": {
+    "state": "revision_requested",
+    "incident": "INC-001",
+    "pending": [
+      "AL-105"
+    ],
+    "sent": false
+  }
+}
